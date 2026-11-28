@@ -140,8 +140,9 @@ It renders in Reading view and in Live Preview.
 the block shows that note's day as seen from that note's year. An old daily
 note therefore keeps the point of view of its day: what happened a year before
 it reads "1 year ago", and later years count as future. Anywhere else the
-block shows today and follows it. The note that contains the block is never
-listed in its own block.
+block shows today and follows it. When you rename or move the note, the block
+goes by its new name. The note that contains the block is never listed in its
+own block.
 
 **Options.** Write one `key: value` pair per line inside the block:
 

@@ -62,6 +62,57 @@ describe('BlockFoldMemory', () => {
 		expect(memory.get('old')).toBe(true);
 		expect(memory.get('note-0')).toBeUndefined();
 	});
+
+	it('carries what it remembers over when a note is renamed or moved', () => {
+		const memory = new BlockFoldMemory();
+		memory.set(blockFoldKey('2019-03-04.md', ''), true, false);
+		memory.set(blockFoldKey('2019-03-04.md', 'date: 12-08'), false, true);
+		memory.set(blockFoldKey('dashboard.md', ''), true, false);
+
+		expect(memory.rename('2019-03-04.md', 'daily/2019-03-04.md')).toBe(true);
+
+		expect(memory.get(blockFoldKey('daily/2019-03-04.md', ''))).toBe(true);
+		expect(memory.get(blockFoldKey('daily/2019-03-04.md', 'date: 12-08'))).toBe(false);
+		expect(memory.get(blockFoldKey('2019-03-04.md', ''))).toBeUndefined();
+		expect(memory.get(blockFoldKey('2019-03-04.md', 'date: 12-08'))).toBeUndefined();
+		expect(memory.get(blockFoldKey('dashboard.md', ''))).toBe(true);
+	});
+
+	it('changes nothing when the renamed note had no remembered blocks', () => {
+		const memory = new BlockFoldMemory();
+		memory.set(blockFoldKey('trip.md', ''), true, false);
+		memory.set(blockFoldKey('trip.md notes.md', ''), true, false);
+		const before = memory.serialize();
+
+		expect(memory.rename('garden.md', 'plants/garden.md')).toBe(false);
+		expect(memory.rename('trip', 'travel')).toBe(false);
+		expect(memory.serialize()).toBe(before);
+
+		expect(memory.rename('trip.md', 'travel/trip.md')).toBe(true);
+		expect(memory.get(blockFoldKey('trip.md notes.md', ''))).toBe(true);
+	});
+
+	it('lets the renamed note replace what was left over under its new path', () => {
+		const memory = new BlockFoldMemory();
+		memory.set(blockFoldKey('plans.md', ''), true, false);
+		memory.set(blockFoldKey('draft.md', ''), false, true);
+
+		memory.rename('draft.md', 'plans.md');
+
+		expect(memory.get(blockFoldKey('plans.md', ''))).toBe(false);
+		expect(memory.get(blockFoldKey('draft.md', ''))).toBeUndefined();
+	});
+
+	it('keeps a renamed note in its place among the least recently toggled', () => {
+		const memory = new BlockFoldMemory();
+		memory.set(blockFoldKey('first.md', ''), true, false);
+		memory.set(blockFoldKey('second.md', ''), true, false);
+		memory.rename('first.md', 'moved/first.md');
+		for (let i = 0; i < MAX_REMEMBERED_BLOCKS - 1; i++) memory.set(`note-${i}`, true, false);
+
+		expect(memory.get(blockFoldKey('moved/first.md', ''))).toBeUndefined();
+		expect(memory.get(blockFoldKey('second.md', ''))).toBe(true);
+	});
 });
 
 describe('blockFoldKey', () => {

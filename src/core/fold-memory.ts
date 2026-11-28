@@ -48,6 +48,31 @@ export class BlockFoldMemory {
 		}
 	}
 
+	/**
+	 * Carries what is remembered for a note over to its new path, keeping each
+	 * entry's place in the order. Returns true when anything was carried over.
+	 */
+	rename(oldPath: string, newPath: string): boolean {
+		const from = blockFoldKey(oldPath, '');
+		const to = blockFoldKey(newPath, '');
+		const carried = new Map<string, string>();
+		for (const key of this.entries.keys()) {
+			if (key.startsWith(from)) carried.set(key, to + key.slice(from.length));
+		}
+		if (carried.size === 0) return false;
+
+		// Whatever was left over under the new path belonged to a note that is gone.
+		const replaced = new Set(carried.values());
+		const next = new Map<string, boolean>();
+		for (const [key, collapsed] of this.entries) {
+			const target = carried.get(key);
+			if (target !== undefined) next.set(target, collapsed);
+			else if (!replaced.has(key)) next.set(key, collapsed);
+		}
+		this.entries = next;
+		return true;
+	}
+
 	serialize(): string {
 		return JSON.stringify(Object.fromEntries(this.entries));
 	}

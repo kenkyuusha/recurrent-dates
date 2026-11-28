@@ -54,6 +54,9 @@ export class VaultIndexer {
 		this.parseName = makeDateParser(format);
 	}
 
+	/** The date a note is named after, given its name without folder or extension. */
+	readonly parseNoteName: DateParser = (name) => this.parseName(name);
+
 	/** Parses a link target such as `daily-notes/1894-12-08#evening`. */
 	readonly parseLinkDate = (linkTarget: string): DayDate | null =>
 		this.parseName(linkTargetToDateText(linkTarget));

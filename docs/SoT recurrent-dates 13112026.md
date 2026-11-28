@@ -2,7 +2,7 @@
 
 - Project: Recurrent Dates, an Obsidian community plugin (id `recurrent-dates`)
 - Owner: kenkyuusha
-- Updated: 2026-11-14
+- Updated: 2026-11-28
 - Status: released, and listed in Obsidian's community directory since
   2026-11-14 (https://community.obsidian.md/plugins/recurrent-dates). The
   directory's automated review of 0.1.0 found 18 type warnings, all from one
@@ -47,6 +47,7 @@ with how long ago it was. The data is the user's existing date links
 | `src/core/model.ts` | `buildDayModel`: filter, classify, dedupe, group by year |
 | `src/core/i18n.ts` | English and Russian strings, plural forms, day names |
 | `src/core/block-options.ts` | Options written inside the code block (`date`, `collapsed`) |
+| `src/core/block-host.ts` | `BlockHost`: the note a block sits in, followed through renames |
 | `src/core/fold-memory.ts` | `BlockFoldMemory`: which blocks the reader collapsed, bounded |
 | `src/core/constants.ts` | Names shared by the core and the Obsidian layer |
 | `src/indexer.ts` | `VaultIndexer`: metadata cache to `DateIndex`; lazy reads for one day |
@@ -101,6 +102,11 @@ Each rule has tests in `tests/`.
   of a full `date` option, else the current year for a bare `date`, else the
   year of the note the block sits in when that note is named after a date,
   else the current year. Years after the viewed year are future.
+- A block reads its note's date from the note's current name, not from the
+  index, so the date is right from the first frame in a note that was just
+  created. When the vault reports a rename, every block on screen is told and
+  goes by the new path, and what is remembered about its fold state moves with
+  it.
 - "N years ago" is the viewed year minus the linked year; Russian uses the
   three plural forms.
 - A block starts in the state its `collapsed` option names, expanded when
@@ -129,6 +135,10 @@ app's own code and stylesheet in 1.15.0:
   `preventDefault()`, which that handler also respects.
 - In the editor the app overlays an "edit this block" button on the block's
   top corner; the block header keeps `--size-4-10` of space free for it.
+- The editor passes a block the path of its note once, when it builds the
+  block, and does not build the block again when the note is renamed or moved
+  (checked in 1.15.1). A renamed folder is reported as one rename for the
+  folder and one for each note in it, on desktop and on mobile.
 
 ## Compatibility
 

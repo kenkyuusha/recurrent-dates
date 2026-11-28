@@ -1,5 +1,15 @@
 # Changelog
 
+## Unreleased
+
+- Fixed: a block lost track of its note when the note was renamed or moved
+  while the block was on screen. A daily note created in one folder and then
+  moved to another showed today's list, counted from the current year, until
+  the note was opened again. The block now follows its note.
+- Fixed: a block in a note that was just created showed today's list for a
+  moment before switching to the note's own day.
+- A block you collapsed stays collapsed after its note is renamed or moved.
+
 ## 0.1.2 (2026-11-14)
 
 - Fixed: a block inside a note named after a date counted ages from the

@@ -8,6 +8,7 @@ import {
 	dayKeysFor,
 	daysBetween,
 	linkTargetToDateText,
+	noteNameOf,
 	parseIsoDate,
 	sameDay,
 	toIso,
@@ -77,5 +78,24 @@ describe('linkTargetToDateText', () => {
 		expect(linkTargetToDateText('daily-notes/1894-12-08#evening')).toBe('1894-12-08');
 		expect(linkTargetToDateText('1894-12-08#^abc123')).toBe('1894-12-08');
 		expect(linkTargetToDateText('1894-12-08.md')).toBe('1894-12-08');
+	});
+});
+
+describe('noteNameOf', () => {
+	it('takes the note name out of a vault path', () => {
+		expect(noteNameOf('1894-12-08.md')).toBe('1894-12-08');
+		expect(noteNameOf('daily-notes/1894-12-08.md')).toBe('1894-12-08');
+		expect(noteNameOf('projects/old/weather station.md')).toBe('weather station');
+		expect(noteNameOf('daily-notes/1894-12-08.MD')).toBe('1894-12-08');
+	});
+
+	it('keeps what would be a heading or an extension in a link', () => {
+		expect(noteNameOf('notes/reading #12.md')).toBe('reading #12');
+		expect(noteNameOf('daily-notes/08.12.1894.md')).toBe('08.12.1894');
+	});
+
+	it('leaves other kinds of files and an empty path as they are', () => {
+		expect(noteNameOf('boards/1894-12-08.canvas')).toBe('1894-12-08.canvas');
+		expect(noteNameOf('')).toBe('');
 	});
 });

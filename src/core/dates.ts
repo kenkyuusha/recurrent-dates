@@ -101,6 +101,16 @@ export function dayKeysFor(year: number, month: number, day: number): string[] {
 }
 
 /**
+ * The note name inside a vault path: `daily-notes/1894-12-08.md` becomes
+ * `1894-12-08`. Unlike a link target, a path has no heading part, so a `#` in
+ * it belongs to the name.
+ */
+export function noteNameOf(path: string): string {
+	const name = path.slice(path.lastIndexOf('/') + 1);
+	return name.toLowerCase().endsWith('.md') ? name.slice(0, -3) : name;
+}
+
+/**
  * Reduces a link target to the note name that may be a date:
  * `daily-notes/1894-12-08#heading` becomes `1894-12-08`.
  */

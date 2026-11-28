@@ -2,6 +2,7 @@
 // ABOUTME: example in a daily note template. Its header collapses and expands it.
 
 import { MarkdownRenderChild, setIcon } from 'obsidian';
+import { BlockHost } from '../core/block-host';
 import { parseBlockSource, resolveBlockView, type BlockOptions } from '../core/block-options';
 import { blockFoldKey } from '../core/fold-memory';
 import { dayLabel, strings } from '../core/i18n';
@@ -20,14 +21,17 @@ export class RecurrentDatesBlock extends MarkdownRenderChild {
 	private dateEl: HTMLElement | null = null;
 	private listEl: HTMLElement | null = null;
 	private renderRun = 0;
+	/** The note this block sits in. The path given at build time goes stale on a rename. */
+	private readonly host: BlockHost;
 
 	constructor(
 		containerEl: HTMLElement,
 		private plugin: RecurrentDatesPlugin,
 		private source: string,
-		private sourcePath: string,
+		sourcePath: string,
 	) {
 		super(containerEl);
+		this.host = new BlockHost(sourcePath);
 	}
 
 	onload(): void {
@@ -52,7 +56,15 @@ export class RecurrentDatesBlock extends MarkdownRenderChild {
 	}
 
 	private get foldKey(): string {
-		return blockFoldKey(this.sourcePath, this.source);
+		return blockFoldKey(this.host.path, this.source);
+	}
+
+	/**
+	 * The vault renamed or moved a note. The editor keeps a block that is
+	 * already on screen instead of building it again, so the block is told.
+	 */
+	noteRenamed(oldPath: string, newPath: string): void {
+		this.host.follow(oldPath, newPath);
 	}
 
 	private get defaultCollapsed(): boolean {
@@ -115,10 +127,10 @@ export class RecurrentDatesBlock extends MarkdownRenderChild {
 		if (!this.options || !this.listEl) return;
 		const run = ++this.renderRun;
 
-		const own = this.plugin.indexer.index.ownDateOf(this.sourcePath);
+		const own = this.host.ownDate(this.plugin.indexer.parseNoteName);
 		const target = resolveBlockView(this.options, own, this.plugin.today());
 
-		const model = await this.plugin.buildDay(target.year, target.month, target.day, this.sourcePath);
+		const model = await this.plugin.buildDay(target.year, target.month, target.day, this.host.path);
 		// A newer refresh started while this one was reading notes.
 		if (run !== this.renderRun) return;
 

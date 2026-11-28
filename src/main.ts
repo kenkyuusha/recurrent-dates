@@ -89,6 +89,9 @@ export default class RecurrentDatesPlugin extends Plugin {
 			this.app.vault.on('rename', (file, oldPath) => {
 				this.indexer.removePath(oldPath);
 				if (file instanceof TFile && file.extension === 'md') this.indexer.indexFile(file);
+				// Blocks already on screen are not built again for a rename.
+				for (const block of this.blocks) block.noteRenamed(oldPath, file.path);
+				if (this.foldMemory.rename(oldPath, file.path)) this.saveFoldMemory();
 				this.requestRefresh();
 			}),
 		);
@@ -110,10 +113,14 @@ export default class RecurrentDatesPlugin extends Plugin {
 	/** Stores a block's fold state and applies it to other copies of the same block. */
 	rememberFold(key: string, collapsed: boolean, defaultCollapsed: boolean, origin: RecurrentDatesBlock): void {
 		this.foldMemory.set(key, collapsed, defaultCollapsed);
-		this.app.saveLocalStorage(FOLD_MEMORY_KEY, this.foldMemory.serialize());
+		this.saveFoldMemory();
 		for (const block of this.blocks) {
 			if (block !== origin) block.syncFold(key, collapsed);
 		}
+	}
+
+	private saveFoldMemory(): void {
+		this.app.saveLocalStorage(FOLD_MEMORY_KEY, this.foldMemory.serialize());
 	}
 
 	async activateView(): Promise<void> {
