@@ -221,18 +221,29 @@ Entries for 29 February appear on 28 February in years that have no leap day.
 
 A date gets a **born** or **died** badge in one of two ways.
 
-**By a keyword before it on the same line.** If words such as "born" or
+**By a keyword before it in the same sentence.** If words such as "born" or
 "died" stand between the previous date link and this one, the one closest to
-the date decides. Keywords match whole words only, so "rebirth" and
-"birthplace" do not count as "birth". Keywords in scripts that do not separate
-words, such as Japanese, match anywhere. For a link in properties, the
-property name is checked instead.
+the date decides. A keyword in an earlier sentence on the same line says
+nothing about this date. Keywords match whole words only, so "rebirth" and
+"birthplace" do not count as "birth", and neither does half of a hyphenated
+word such as "Vienna-born". Keywords in scripts that do not separate words,
+such as Japanese, match anywhere.
+
+In a line written as `label: [[date]]` the label is taken at its word, and so
+is the property name for a link in properties: `born: [[1907-04-25]]` and
+`date-of-birth: [[1907-04-25]]` both mark a birth.
 
 **As a lifespan.** Without a keyword, two date links joined by nothing but a
 dash (a hyphen, an en dash or an em dash) and 1 to 125 years apart are read as
 a birth followed by a death. This can be switched off.
 
 Anything else is a plain entry without a badge.
+
+A birthday is not a birth. Words such as "birthday", «день рождения» and
+「誕生日」 name a day that comes round every year, so in a sentence they only
+say that something happened on that day, and the date stays a plain entry.
+They mark a birth where they label the date: in `birthday: [[1990-07-04]]`, in
+a table cell, or standing on their own right before the link.
 
 | Line in a note | Result |
 | --- | --- |
@@ -241,10 +252,15 @@ Anything else is a plain entry without a badge.
 | `[[1821-05-16]] - [[1894-12-08]]` | born on 16 May, died on 8 December |
 | `Pafnuty Chebyshev ([[1821-05-16]] – [[1894-12-08]])` | the same |
 | `died young; her daughter was born [[1990-07-04]]` | born: the nearest keyword wins |
+| `birthday: [[1990-07-04]]` | born: the birthday is the label |
+| `a postcard from Lisbon, sent for her birthday on [[2004-09-30]]` | plain entry: the birthday is an occasion |
+| `her grandfather died that winter. the house was sold on [[1974-03-02]]` | plain entry: the keyword is in another sentence |
 | `trip: [[2012-01-02]] - [[2012-01-10]]` | two plain entries: too short for a lifespan |
 
 The default keywords cover English, Russian and Japanese. You can replace or
-extend both lists in the settings.
+extend both lists in the settings. The birthday phrases are built in for these
+three languages; a word for a birthday that you add in another language is
+read like any other keyword.
 
 ## Settings
 
@@ -358,9 +374,11 @@ plugin installed by hand appears under **Installed plugins**.
 navigation links, properties or this plugin's block are not listed.
 
 **The born or died badge is wrong or missing.** The keyword has to stand
-before the date on the same line, after any earlier date link. Add your own
-words to **Birth keywords** or **Death keywords**. If a pair of dates is
-wrongly read as a lifespan, turn off **Read date pairs as lifespans**.
+before the date in the same sentence, after any earlier date link. A birthday
+mentioned in a sentence does not count: write "born", or make it a label, as
+in `birthday: [[1990-07-04]]`. Add your own words to **Birth keywords** or
+**Death keywords**. If a pair of dates is wrongly read as a lifespan, turn off
+**Read date pairs as lifespans**.
 
 **The panel is gone.** Run **Recurrent Dates: Open on this day** from the
 command palette.

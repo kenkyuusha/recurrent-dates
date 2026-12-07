@@ -3,6 +3,7 @@
 
 import { describe, expect, it } from 'vitest';
 import {
+	DEFAULT_KEYWORDS,
 	detectKind,
 	findDateSpans,
 	hasMeaningfulContent,
@@ -15,9 +16,14 @@ import { parseLinkDate, TEST_SETTINGS } from './helpers/fake-vault';
 
 const keywords = TEST_SETTINGS.keywords;
 
-function kindsOf(line: string, lifespanPairs = true): string[] {
+function kindsOf(line: string, lifespanPairs = true, sets = keywords): string[] {
 	const spans = findDateSpans(line, parseLinkDate);
-	return spans.map((span) => detectKind(line, span, spans, keywords, lifespanPairs));
+	return spans.map((span) => detectKind(line, span, spans, sets, lifespanPairs));
+}
+
+/** Kinds as a fresh install reads them, with the keywords the plugin starts with. */
+function defaultKindsOf(line: string): string[] {
+	return kindsOf(line, true, DEFAULT_KEYWORDS);
 }
 
 describe('labelBefore', () => {
@@ -94,6 +100,111 @@ describe('detectKind', () => {
 	it('falls back to a plain event', () => {
 		expect(kindsOf('first reading: [[2017-12-08]]')).toEqual(['event']);
 		expect(kindsOf('met at the conference on [[2012-06-01]] and again on [[2012-06-03]]')).toEqual(['event', 'event']);
+	});
+});
+
+describe('detectKind in a sentence', () => {
+	it('takes a birthday as an occasion, not a birth', () => {
+		expect(defaultKindsOf("we planted the pear tree on Grandpa's birthday, [[1987-04-12]]")).toEqual(['event']);
+		expect(defaultKindsOf('a postcard from Lisbon, sent for her birthday on [[2004-09-30]]')).toEqual(['event']);
+		expect(defaultKindsOf('грушу посадили в дедушкин день рождения, [[1987-04-12]]')).toEqual(['event']);
+		expect(defaultKindsOf('открытка из Лиссабона ко дню её рождения [[2004-09-30]]')).toEqual(['event']);
+		expect(defaultKindsOf('пели на дне рождения у соседей, [[2004-09-30]]')).toEqual(['event']);
+		expect(defaultKindsOf('祖父の誕生日 [[1987-04-12]] に梨の木を植えた')).toEqual(['event']);
+	});
+
+	it('takes a birthday as an occasion with a phrase as the keyword too', () => {
+		expect(kindsOf('грушу посадили в дедушкин день рождения, [[1987-04-12]]')).toEqual(['event']);
+	});
+
+	it('does not let an earlier keyword speak for a birthday', () => {
+		expect(
+			defaultKindsOf('born in Graz; the photograph is from his sixtieth birthday, [[1931-08-02]]'),
+		).toEqual(['event']);
+	});
+
+	it('still reads a birth that the sentence states', () => {
+		expect(defaultKindsOf('Finnish composer, born on [[1865-12-08]] in Hämeenlinna')).toEqual(['birth']);
+		expect(defaultKindsOf('died young; her daughter was born [[1990-07-04]]')).toEqual(['birth']);
+		expect(defaultKindsOf('дата рождения [[1931-03-12]]')).toEqual(['birth']);
+		expect(defaultKindsOf('математик, родился [[1821-05-16]] в Окатове')).toEqual(['birth']);
+		expect(defaultKindsOf('東京で生まれた [[1931-03-12]]')).toEqual(['birth']);
+	});
+
+	it('ignores a keyword from an earlier sentence', () => {
+		expect(defaultKindsOf('her grandfather died that winter. the house was sold on [[1974-03-02]]')).toEqual(['event']);
+		expect(defaultKindsOf('the twins were born at last! we moved north on [[1999-06-15]]')).toEqual(['event']);
+		expect(defaultKindsOf('was it the year he died? the house was sold on [[1974-03-02]]')).toEqual(['event']);
+		expect(defaultKindsOf('дед умер той зимой. дом продали [[1974-03-02]]')).toEqual(['event']);
+		expect(defaultKindsOf('дед умер той зимой... дом продали [[1974-03-02]]')).toEqual(['event']);
+		expect(defaultKindsOf('祖父は冬に死去。家は [[1974-03-02]] に売却')).toEqual(['event']);
+	});
+
+	it('reads a keyword in the same sentence as the date', () => {
+		expect(defaultKindsOf('the house stood empty. her grandfather died on [[1974-03-02]]')).toEqual(['death']);
+		expect(defaultKindsOf('she died at home in [[porto]] after a long illness on [[1974-03-02]]')).toEqual(['death']);
+	});
+
+	it('does not end the sentence at an abbreviation, a number or a link', () => {
+		expect(defaultKindsOf('born in St. Gallen on [[1901-04-07]]')).toEqual(['birth']);
+		expect(defaultKindsOf('died in Washington, D.C. on [[1958-02-10]]')).toEqual(['death']);
+		expect(defaultKindsOf('родился в г. Калуге [[1901-04-07]]')).toEqual(['birth']);
+		expect(defaultKindsOf('died 10. 2. 1958, see [[1958-02-10]]')).toEqual(['death']);
+		expect(defaultKindsOf('died after the premiere of [[the storm. part two]] on [[1958-02-10]]')).toEqual(['death']);
+		expect(defaultKindsOf('born (when exactly?) around [[1901-04-07]]')).toEqual(['birth']);
+	});
+
+	it('does not find a keyword inside a hyphenated word', () => {
+		expect(defaultKindsOf('the Vienna-born conductor first came to Zürich on [[1938-03-20]]')).toEqual(['event']);
+		expect(defaultKindsOf('a death-defying climb, finished on [[1953-05-29]]')).toEqual(['event']);
+		expect(
+			defaultKindsOf('the Vienna-born conductor, born on [[1894-08-28]], came to Zürich on [[1938-03-20]]'),
+		).toEqual(['birth', 'event']);
+	});
+
+	it('keeps a keyword that a hyphen ties only to a number or to the link', () => {
+		expect(defaultKindsOf('born 1907-died [[1987-11-02]]')).toEqual(['death']);
+		expect(defaultKindsOf('born-[[1907-04-25]]')).toEqual(['birth']);
+	});
+});
+
+describe('detectKind after a label', () => {
+	it('reads a birthday label as a birth', () => {
+		expect(defaultKindsOf('birthday: [[1990-07-04]]')).toEqual(['birth']);
+		expect(defaultKindsOf('- **Birthday:** [[1990-07-04]]')).toEqual(['birth']);
+		expect(defaultKindsOf('🗓️ день рождения: [[1990-07-04]]')).toEqual(['birth']);
+		expect(defaultKindsOf('誕生日：[[1990-07-04]]')).toEqual(['birth']);
+		expect(defaultKindsOf("aunt Marta's birthday: [[1990-07-04]]")).toEqual(['birth']);
+		expect(kindsOf('день рождения: [[1990-07-04]]')).toEqual(['birth']);
+	});
+
+	it('reads a birthday that labels the date without a colon', () => {
+		expect(defaultKindsOf('| Birthday | [[1990-07-04]] |')).toEqual(['birth']);
+		expect(defaultKindsOf('День рождения — [[1990-07-04]]')).toEqual(['birth']);
+		expect(defaultKindsOf('Marta Lind (birthday [[1990-07-04]])')).toEqual(['birth']);
+		expect(defaultKindsOf('Марта Линд, день рождения [[1990-07-04]]')).toEqual(['birth']);
+		expect(defaultKindsOf('she turns forty this year. birthday - [[1990-07-04]]')).toEqual(['birth']);
+		expect(defaultKindsOf('誕生日 [[1990-07-04]]')).toEqual(['birth']);
+	});
+
+	it('does not take a birthday for a label when a word or a link leads into it', () => {
+		expect(defaultKindsOf("Marta's birthday [[2004-09-30]]")).toEqual(['event']);
+		expect(defaultKindsOf('[[marta lind]] birthday [[2004-09-30]]')).toEqual(['event']);
+		expect(defaultKindsOf('birthday dinner, [[2004-09-30]]')).toEqual(['event']);
+		expect(defaultKindsOf('誕生日は [[2004-09-30]] に祝った')).toEqual(['event']);
+	});
+
+	it('reads hyphenated labels and property names word by word', () => {
+		expect(defaultKindsOf('date-of-birth:: [[1990-07-04]]')).toEqual(['birth']);
+		expect(defaultKindsOf('(death-date:: [[1958-02-10]])')).toEqual(['death']);
+		expect(keywordKind('date-of-birth', DEFAULT_KEYWORDS)).toBe('birth');
+		expect(keywordKind('birthday', DEFAULT_KEYWORDS)).toBe('birth');
+	});
+
+	it('goes by the sentence when what stands before the colon is too long for a label', () => {
+		expect(
+			defaultKindsOf('what I wrote down on the morning after her birthday: [[2004-09-30]] was a quiet day'),
+		).toEqual(['event']);
 	});
 });
 

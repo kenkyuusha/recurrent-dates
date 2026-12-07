@@ -9,6 +9,17 @@
 - Fixed: a block in a note that was just created showed today's list for a
   moment before switching to the note's own day.
 - A block you collapsed stays collapsed after its note is renamed or moved.
+- Fixed: a **born** badge on a date that only fell on someone's birthday, as
+  in `sent for her birthday on [[2004-09-30]]`. Words for a birthday
+  ("birthday", «день рождения», 「誕生日」) now mark a birth only where they
+  label the date: in `birthday: [[1990-07-04]]`, in a table cell, or on their
+  own right before the link.
+- Fixed: a keyword in an earlier sentence on the same line marked a later date
+  as a birth or a death. The keyword now has to be in the same sentence as the
+  date.
+- Fixed: half of a hyphenated word, such as "Vienna-born", was read as a
+  keyword in a sentence. Labels and property names such as `date-of-birth`
+  are read as before.
 
 ## 0.1.2 (2026-11-14)
 

@@ -9,7 +9,7 @@ import {
 	type SettingDefinition,
 	type SettingDefinitionItem,
 } from 'obsidian';
-import { normalizeLabel } from './core/classify';
+import { DEFAULT_KEYWORDS, normalizeLabel } from './core/classify';
 import type { CoreSettings } from './core/model';
 import type RecurrentDatesPlugin from './main';
 
@@ -35,8 +35,8 @@ export const DEFAULT_SETTINGS: RecurrentDatesSettings = {
 	ignoredLabels:
 		'created, date created, created date, date added, added, saved, updated, modified, date modified',
 	excludedFolders: '',
-	birthKeywords: 'born, birth, birthday, родился, родилась, рождение, рождения, 生まれ, 誕生',
-	deathKeywords: 'died, death, умер, умерла, скончался, скончалась, смерть, смерти, погиб, погибла, 死去, 逝去',
+	birthKeywords: DEFAULT_KEYWORDS.birth.join(', '),
+	deathKeywords: DEFAULT_KEYWORDS.death.join(', '),
 	lifespanPairs: true,
 	showDatedNotes: true,
 	showFuture: false,
@@ -150,13 +150,13 @@ const SECTIONS: Section[] = [
 				key: 'birthKeywords',
 				kind: 'textarea',
 				name: 'Birth keywords',
-				desc: 'A date is marked as a birth when one of these words comes before it on the same line.',
+				desc: 'A date is marked as a birth when one of these words comes before it in the same sentence or in its label.',
 			},
 			{
 				key: 'deathKeywords',
 				kind: 'textarea',
 				name: 'Death keywords',
-				desc: 'A date is marked as a death when one of these words comes before it on the same line.',
+				desc: 'A date is marked as a death when one of these words comes before it in the same sentence or in its label.',
 			},
 		],
 	},

@@ -2,7 +2,7 @@
 
 - Project: Recurrent Dates, an Obsidian community plugin (id `recurrent-dates`)
 - Owner: kenkyuusha
-- Updated: 2026-11-28
+- Updated: 2026-12-07
 - Status: released, and listed in Obsidian's community directory since
   2026-11-14 (https://community.obsidian.md/plugins/recurrent-dates). The
   directory's automated review of 0.1.0 found 18 type warnings, all from one
@@ -94,8 +94,21 @@ Each rule has tests in `tests/`.
   other than such navigation lines, and never for the viewed year itself.
 - `label: [[date]]` lines are skipped when the normalized label is in the
   ignore list.
-- Birth/death: the keyword nearest before the link wins; otherwise two
-  dash-joined date links 1 to 125 years apart are birth then death.
+- Birth/death: the keyword nearest before the link wins. It is looked for
+  between the previous date link and this one, and only in the sentence the
+  link is in. A sentence ends at `!`, `?`, `…` or a full stop followed by a
+  space, and at `。！？` anywhere; a full stop after one or two letters or
+  after digits is an abbreviation or a number and ends nothing, and a link
+  counts as one word. Without a keyword, two dash-joined date links 1 to 125
+  years apart are birth then death.
+- In a `label: [[date]]` line and in a property name the keyword is taken at
+  its word. In running text more is asked: half of a hyphenated word
+  ("Vienna-born") is not a keyword, and a phrase that names a birthday
+  (`birthday`, «день рождения» in its cases, `誕生日`) marks a birth only
+  where it stands as a label does, with no word or link leading into it and
+  nothing but punctuation between it and the date. The phrases are built in
+  for the languages of the default keywords and only restrict what the
+  keywords found, so they need no setting and work with stored keyword lists.
 - One entry per note and date, with a count of further lines mentioning it.
 - February 29 entries are shown on February 28 in common years.
 - The viewed year is the current year in the panel. In a block it is the year
