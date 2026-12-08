@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.1.3 (2026-12-08)
 
 - Fixed: a block lost track of its note when the note was renamed or moved
   while the block was on screen. A daily note created in one folder and then
